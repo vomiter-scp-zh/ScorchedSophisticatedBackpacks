@@ -1,0 +1,26 @@
+package com.vomiter.scorchedbackpacks.upgrade;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
+import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
+
+public class AmmoUpgradeContainer extends UpgradeContainerBase<AmmoUpgradeWrapper, AmmoUpgradeContainer> {
+    private final FilterLogicContainer<FilterLogic> filter;
+
+    public AmmoUpgradeContainer(Player player, int id, AmmoUpgradeWrapper wrapper, UpgradeContainerType<AmmoUpgradeWrapper, AmmoUpgradeContainer> type) {
+        super(player, id, wrapper, type);
+        filter = new FilterLogicContainer<>(supplyFromWrapper(AmmoUpgradeWrapper::getFilterLogic), this, slots::add);
+    }
+
+    public FilterLogicContainer<FilterLogic> getFilter() {
+        return filter;
+    }
+
+    @Override
+    public void handleMessage(CompoundTag data) {
+        filter.handleMessage(data);
+    }
+}

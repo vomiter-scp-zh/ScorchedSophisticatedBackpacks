@@ -1,0 +1,6 @@
+{
+  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade": "彈藥製作升級",
+  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade.tooltip": "使用背包內的材料，依機械壓床配方自動製作彈藥。將想製作的彈藥放入篩選欄位。",
+  "gui.scorched_sophisticated_backpacks.ammo": "彈藥製作",
+  "gui.scorched_sophisticated_backpacks.ammo.tooltip": "選擇要製作的彈藥。模具可重複使用，並正常消耗耐久。材料與產物皆存放於此背包。"
+}

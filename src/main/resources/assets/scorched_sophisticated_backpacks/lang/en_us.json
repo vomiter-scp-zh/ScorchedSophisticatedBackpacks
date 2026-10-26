@@ -1,0 +1,6 @@
+{
+  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade": "Ammo Manufacturing Upgrade",
+  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade.tooltip": "Automatically manufactures selected ammunition using backpack materials and Mechanical Press recipes. Put desired ammo in the filter slots.",
+  "gui.scorched_sophisticated_backpacks.ammo": "Ammo Manufacturing",
+  "gui.scorched_sophisticated_backpacks.ammo.tooltip": "Select ammunition to manufacture. Molds are reused and wear normally. All materials and results stay in this backpack."
+}
