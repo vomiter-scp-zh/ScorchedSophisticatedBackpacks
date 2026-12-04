@@ -13,6 +13,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> UpgradeGuiManager.registerTab(ScorchedBackpacks.AMMO_CONTAINER, AmmoUpgradeTab::new));
+        event.enqueueWork(() -> UpgradeGuiManager.registerTab(ScorchedBackpacks.AMMO_CONTAINER, PressUpgradeTab::new));
     }
 }

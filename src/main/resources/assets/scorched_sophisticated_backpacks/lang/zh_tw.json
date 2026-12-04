@@ -1,6 +1,6 @@
 {
-  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade": "彈藥製作升級",
-  "item.scorched_sophisticated_backpacks.ammo_manufacturing_upgrade.tooltip": "依機械壓床速度自動製作指定彈藥。需要燃料，或由同背包的電池升級每個工作 tick 提供 50 FE。",
-  "gui.scorched_sophisticated_backpacks.ammo": "彈藥製作",
-  "gui.scorched_sophisticated_backpacks.ammo.tooltip": "選擇彈藥並在下方放入燃料。沒有燃燒中的燃料時，使用同背包的電池供電。模具正常消耗耐久。"
+  "item.scorched_sophisticated_backpacks.press_upgrade": "沖壓升級",
+  "item.scorched_sophisticated_backpacks.press_upgrade.tooltip": "依機械壓床速度自動執行沖壓配方。需要燃料，或由同背包的電池升級每個工作 tick 提供 50 FE。",
+  "gui.scorched_sophisticated_backpacks.press": "沖壓",
+  "gui.scorched_sophisticated_backpacks.press.tooltip": "選擇想要的沖壓製品並在下方放入燃料。沒有燃燒中的燃料時，使用同背包的電池供電。模具正常消耗耐久。"
 }

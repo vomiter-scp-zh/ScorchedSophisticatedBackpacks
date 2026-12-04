@@ -6,15 +6,15 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 
 import java.util.List;
 
-public class AmmoUpgradeItem extends UpgradeItemBase<AmmoUpgradeWrapper> {
-    private static final UpgradeType<AmmoUpgradeWrapper> TYPE = new UpgradeType<>(AmmoUpgradeWrapper::new);
+public class PressUpgradeItem extends UpgradeItemBase<PressUpgradeWrapper> {
+    private static final UpgradeType<PressUpgradeWrapper> TYPE = new UpgradeType<>(PressUpgradeWrapper::new);
 
-    public AmmoUpgradeItem() {
+    public PressUpgradeItem() {
         super(Config.SERVER.maxUpgradesPerStorage);
     }
 
     @Override
-    public UpgradeType<AmmoUpgradeWrapper> getType() {
+    public UpgradeType<PressUpgradeWrapper> getType() {
         return TYPE;
     }
 

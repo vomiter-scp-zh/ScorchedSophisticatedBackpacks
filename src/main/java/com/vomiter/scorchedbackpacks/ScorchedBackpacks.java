@@ -1,8 +1,8 @@
 package com.vomiter.scorchedbackpacks;
 
-import com.vomiter.scorchedbackpacks.upgrade.AmmoUpgradeContainer;
-import com.vomiter.scorchedbackpacks.upgrade.AmmoUpgradeItem;
-import com.vomiter.scorchedbackpacks.upgrade.AmmoUpgradeWrapper;
+import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeContainer;
+import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeItem;
+import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeWrapper;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.MinecraftForge;
@@ -23,9 +23,9 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 public class ScorchedBackpacks {
     public static final String MOD_ID = "scorched_sophisticated_backpacks";
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
-    public static final RegistryObject<AmmoUpgradeItem> AMMO_UPGRADE = ITEMS.register("ammo_manufacturing_upgrade", AmmoUpgradeItem::new);
-    public static final UpgradeContainerType<AmmoUpgradeWrapper, AmmoUpgradeContainer> AMMO_CONTAINER =
-            new UpgradeContainerType<>(AmmoUpgradeContainer::new);
+    public static final RegistryObject<PressUpgradeItem> AMMO_UPGRADE = ITEMS.register("press_upgrade", PressUpgradeItem::new);
+    public static final UpgradeContainerType<PressUpgradeWrapper, PressUpgradeContainer> AMMO_CONTAINER =
+            new UpgradeContainerType<>(PressUpgradeContainer::new);
 
     public ScorchedBackpacks() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();

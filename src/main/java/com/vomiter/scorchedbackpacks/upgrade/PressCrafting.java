@@ -14,8 +14,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-public final class AmmoCrafting {
-    private AmmoCrafting() {}
+public final class PressCrafting {
+    private PressCrafting() {}
 
     public static boolean craft(InventoryHandler inventory, MechanicalPressRecipe recipe, Level level) {
         Optional<Plan> planned = plan(inventory, recipe, level);
@@ -48,8 +48,7 @@ public final class AmmoCrafting {
     public static Optional<Plan> plan(InventoryHandler inventory, MechanicalPressRecipe recipe, Level level) {
         ItemStack output = recipe.getResultItem(level.registryAccess());
         List<Ingredient> ingredients = recipe.getIngredients();
-        if (output.isEmpty() || !(output.getItem() instanceof IAmmo) || ingredients.isEmpty() || ingredients.size() > 3
-                || ingredients.stream().anyMatch(Ingredient::isEmpty)) {
+        if (output.isEmpty() || ingredients.isEmpty() || ingredients.size() > 3) {
             return Optional.empty();
         }
         List<ItemStack> before = new ArrayList<>();
@@ -62,15 +61,15 @@ public final class AmmoCrafting {
                 available[slot] = inventory.extractItem(slot, stack.getCount(), true).getCount();
             }
         }
-        List<Ingredient> ordered = new ArrayList<>(ingredients);
+        List<Ingredient> orderedIngredients = new ArrayList<>(ingredients);
         // Prefer narrow ingredients, then backtrack when tags overlap (e.g. an ingot tag plus a specific ingot).
-        ordered.sort(Comparator.comparingInt(ingredient -> countCandidates(ingredient, before, available)));
+        orderedIngredients.sort(Comparator.comparingInt(ingredient -> countCandidates(ingredient, before, available)));
         if (!recipe.requiresMold()) {
-            return planWithMold(inventory, before, available, ordered, output, -1);
+            return planWithMold(inventory, before, available, orderedIngredients, output, -1);
         }
         for (int slot = 0; slot < available.length; slot++) {
             if (available[slot] > 0 && recipe.getMoldItem().test(before.get(slot))) {
-                Optional<Plan> result = planWithMold(inventory, before, available, ordered, output, slot);
+                Optional<Plan> result = planWithMold(inventory, before, available, orderedIngredients, output, slot);
                 if (result.isPresent()) {
                     return result;
                 }
@@ -148,7 +147,7 @@ public final class AmmoCrafting {
 
     private static boolean insert(InventoryHandler inventory, List<ItemStack> slots, ItemStack toInsert) {
         int remaining = toInsert.getCount();
-        // Fill existing stacks before opening empty slots. Never invoke overflow/void upgrades during simulation.
+        // Fill existing stacks before opening empty slots.
         for (int pass = 0; pass < 2 && remaining > 0; pass++) {
             for (int slot = 0; slot < slots.size() && remaining > 0; slot++) {
                 ItemStack existing = slots.get(slot);

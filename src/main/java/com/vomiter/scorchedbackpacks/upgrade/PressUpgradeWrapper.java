@@ -1,23 +1,23 @@
 package com.vomiter.scorchedbackpacks.upgrade;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.items.ItemStackHandler;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeItem;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeWrapper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeItem;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeWrapper;
+import org.jetbrains.annotations.NotNull;
 import top.ribs.scguns.client.screen.MechanicalPressRecipe;
-import top.ribs.scguns.item.IAmmo;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -25,15 +25,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class AmmoUpgradeWrapper extends UpgradeWrapperBase<AmmoUpgradeWrapper, AmmoUpgradeItem>
+public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper, PressUpgradeItem>
         implements ITickableUpgrade, IFilteredUpgrade {
-    private static final String STATE_TAG = "ammoPress";
+    private static final String STATE_TAG = "scorchedPress";
     // PoweredMechanicalPressBlockEntity consumes 50 FE per working tick in SCG 0.5.5.
     public static final int FE_PER_WORK_TICK = 50;
     private final FilterLogic filter;
     private final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             return ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) > 0;
         }
 
@@ -49,9 +49,9 @@ public class AmmoUpgradeWrapper extends UpgradeWrapperBase<AmmoUpgradeWrapper, A
     private int progress;
     private int nextRecipe;
 
-    public AmmoUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
+    public PressUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
-        filter = new FilterLogic(upgrade, saveHandler, 9, stack -> stack.getItem() instanceof IAmmo);
+        filter = new FilterLogic(upgrade, saveHandler, 9, stack -> true);
         filter.setAllowByDefault(true);
         CompoundTag state = upgrade.getOrCreateTag().getCompound(STATE_TAG);
         fuel.deserializeNBT(state.getCompound("fuel"));
@@ -65,7 +65,7 @@ public class AmmoUpgradeWrapper extends UpgradeWrapperBase<AmmoUpgradeWrapper, A
     }
 
     @Override
-    public FilterLogic getFilterLogic() {
+    public @NotNull FilterLogic getFilterLogic() {
         return filter;
     }
 
@@ -109,20 +109,19 @@ public class AmmoUpgradeWrapper extends UpgradeWrapperBase<AmmoUpgradeWrapper, A
             MechanicalPressRecipe active = level.getRecipeManager().byKey(activeRecipe)
                     .filter(MechanicalPressRecipe.class::isInstance).map(MechanicalPressRecipe.class::cast).orElse(null);
             if (active != null && filter.matchesFilter(active.getResultItem(level.registryAccess()))
-                    && AmmoCrafting.plan(storageWrapper.getInventoryHandler(), active, level).isPresent()) {
+                    && PressCrafting.plan(storageWrapper.getInventoryHandler(), active, level).isPresent()) {
                 return active;
             }
             activeRecipe = null;
             progress = 0;
         }
         List<MechanicalPressRecipe> recipes = new ArrayList<>(level.getRecipeManager().getAllRecipesFor(MechanicalPressRecipe.Type.INSTANCE));
-        recipes.removeIf(recipe -> !(recipe.getResultItem(level.registryAccess()).getItem() instanceof IAmmo)
-                || !filter.matchesFilter(recipe.getResultItem(level.registryAccess())));
+        recipes.removeIf(recipe -> !filter.matchesFilter(recipe.getResultItem(level.registryAccess())));
         recipes.sort(Comparator.comparing(recipe -> recipe.getId().toString()));
         for (int offset = 0; offset < recipes.size(); offset++) {
             int index = (nextRecipe + offset) % recipes.size();
             MechanicalPressRecipe recipe = recipes.get(index);
-            if (AmmoCrafting.plan(storageWrapper.getInventoryHandler(), recipe, level).isPresent()) {
+            if (PressCrafting.plan(storageWrapper.getInventoryHandler(), recipe, level).isPresent()) {
                 activeRecipe = recipe.getId();
                 progress = 0;
                 nextRecipe = (index + 1) % recipes.size();
@@ -190,7 +189,7 @@ public class AmmoUpgradeWrapper extends UpgradeWrapperBase<AmmoUpgradeWrapper, A
             if (burnTime > 0 || powered) {
                 // No minimum-time override or selection-only tick: exactly processingTime work ticks.
                 if (++progress >= Math.max(1, recipe.getProcessingTime())) {
-                    AmmoCrafting.craft(storageWrapper.getInventoryHandler(), recipe, level);
+                    PressCrafting.craft(storageWrapper.getInventoryHandler(), recipe, level);
                     activeRecipe = null;
                     progress = 0;
                 }

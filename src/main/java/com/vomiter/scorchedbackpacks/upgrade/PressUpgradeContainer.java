@@ -9,14 +9,14 @@ import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
 
-public class AmmoUpgradeContainer extends UpgradeContainerBase<AmmoUpgradeWrapper, AmmoUpgradeContainer> {
+public class PressUpgradeContainer extends UpgradeContainerBase<PressUpgradeWrapper, PressUpgradeContainer> {
     private final FilterLogicContainer<FilterLogic> filter;
     private final Slot fuelSlot;
 
-    public AmmoUpgradeContainer(Player player, int id, AmmoUpgradeWrapper wrapper, UpgradeContainerType<AmmoUpgradeWrapper, AmmoUpgradeContainer> type) {
+    public PressUpgradeContainer(Player player, int id, PressUpgradeWrapper wrapper, UpgradeContainerType<PressUpgradeWrapper, PressUpgradeContainer> type) {
         super(player, id, wrapper, type);
-        filter = new FilterLogicContainer<>(supplyFromWrapper(AmmoUpgradeWrapper::getFilterLogic), this, slots::add);
-        fuelSlot = new SlotSuppliedHandler(supplyFromWrapper(AmmoUpgradeWrapper::getFuelInventory), 0, -100, -100);
+        filter = new FilterLogicContainer<>(supplyFromWrapper(PressUpgradeWrapper::getFilterLogic), this, slots::add);
+        fuelSlot = new SlotSuppliedHandler(supplyFromWrapper(PressUpgradeWrapper::getFuelInventory), 0, -100, -100);
         slots.add(fuelSlot);
     }
 
