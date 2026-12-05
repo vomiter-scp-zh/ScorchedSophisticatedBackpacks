@@ -1,4 +1,4 @@
-package com.vomiter.scorchedbackpacks.upgrade;
+package com.vomiter.scorchedbackpacks.upgrade.press;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
@@ -12,12 +12,15 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
 public class PressUpgradeContainer extends UpgradeContainerBase<PressUpgradeWrapper, PressUpgradeContainer> {
     private final FilterLogicContainer<FilterLogic> filter;
     private final Slot fuelSlot;
+    private final Slot previewSlot;
 
     public PressUpgradeContainer(Player player, int id, PressUpgradeWrapper wrapper, UpgradeContainerType<PressUpgradeWrapper, PressUpgradeContainer> type) {
         super(player, id, wrapper, type);
         filter = new FilterLogicContainer<>(supplyFromWrapper(PressUpgradeWrapper::getFilterLogic), this, slots::add);
         fuelSlot = new SlotSuppliedHandler(supplyFromWrapper(PressUpgradeWrapper::getFuelInventory), 0, -100, -100);
+        previewSlot = new SlotSuppliedHandler(supplyFromWrapper(PressUpgradeWrapper::getPreviewStack), 0, -100, -100);
         slots.add(fuelSlot);
+        slots.add(previewSlot);
     }
 
     public Slot getFuelSlot() {
@@ -31,5 +34,9 @@ public class PressUpgradeContainer extends UpgradeContainerBase<PressUpgradeWrap
     @Override
     public void handleMessage(CompoundTag data) {
         filter.handleMessage(data);
+    }
+
+    public Slot getPreviewSlot() {
+        return previewSlot;
     }
 }

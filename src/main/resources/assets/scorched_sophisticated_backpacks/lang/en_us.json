@@ -1,6 +1,6 @@
 {
   "item.scorched_sophisticated_backpacks.press_upgrade": "Press Upgrade",
   "item.scorched_sophisticated_backpacks.press_upgrade.tooltip": "Automatically process press recipe. Requires fuel or 50 FE per working tick from a Battery Upgrade in this backpack.",
-  "gui.scorched_sophisticated_backpacks.press": "Ammo Manufacturing",
-  "gui.scorched_sophisticated_backpacks.press.tooltip": "Select desired process result and insert fuel below. Uses this backpack’s Battery when no fuel is burning. Molds wear normally."
+  "gui.scorched_sophisticated_backpacks.press": "Press",
+  "gui.scorched_sophisticated_backpacks.press.tooltip": "Select desired process result and insert fuel below. Uses this backpack’s Battery when no fuel is burning."
 }

@@ -1,8 +1,8 @@
 package com.vomiter.scorchedbackpacks;
 
-import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeContainer;
-import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeItem;
-import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeWrapper;
+import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeContainer;
+import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeItem;
+import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeWrapper;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.MinecraftForge;

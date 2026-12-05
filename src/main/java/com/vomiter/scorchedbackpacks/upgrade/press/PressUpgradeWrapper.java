@@ -1,4 +1,4 @@
-package com.vomiter.scorchedbackpacks.upgrade;
+package com.vomiter.scorchedbackpacks.upgrade.press;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -48,6 +48,8 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
     @Nullable private ResourceLocation activeRecipe;
     private int progress;
     private int nextRecipe;
+    private final ItemStackHandler previewStack = new ItemStackHandler(1){};
+    private int processingTime;
 
     public PressUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
@@ -59,8 +61,11 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
         maxBurnTime = Math.max(burnTime, state.getInt("maxBurnTime"));
         progress = Math.max(0, state.getInt("progress"));
         powered = state.getBoolean("powered");
+        processingTime = 0;
         if (state.contains("recipe")) {
             activeRecipe = ResourceLocation.tryParse(state.getString("recipe"));
+            previewStack.deserializeNBT(state.getCompound("preview"));
+            processingTime = Math.max(0, state.getInt("processingTime"));
         }
     }
 
@@ -72,6 +77,8 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
     public ItemStackHandler getFuelInventory() {
         return fuel;
     }
+
+    public ItemStackHandler getPreviewStack(){return previewStack;}
 
     public int getBurnTime() {
         return burnTime;
@@ -98,6 +105,8 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
         state.putBoolean("powered", powered);
         if (activeRecipe != null) {
             state.putString("recipe", activeRecipe.toString());
+            state.put("preview", previewStack.serializeNBT());
+            state.putInt("processingTime", processingTime);
         }
         upgrade.getOrCreateTag().put(STATE_TAG, state);
         save();
@@ -109,7 +118,7 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
             MechanicalPressRecipe active = level.getRecipeManager().byKey(activeRecipe)
                     .filter(MechanicalPressRecipe.class::isInstance).map(MechanicalPressRecipe.class::cast).orElse(null);
             if (active != null && filter.matchesFilter(active.getResultItem(level.registryAccess()))
-                    && PressCrafting.plan(storageWrapper.getInventoryHandler(), active, level).isPresent()) {
+                    && PressCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(), active, level).isPresent()) {
                 return active;
             }
             activeRecipe = null;
@@ -121,7 +130,7 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
         for (int offset = 0; offset < recipes.size(); offset++) {
             int index = (nextRecipe + offset) % recipes.size();
             MechanicalPressRecipe recipe = recipes.get(index);
-            if (PressCrafting.plan(storageWrapper.getInventoryHandler(), recipe, level).isPresent()) {
+            if (PressCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(), recipe, level).isPresent()) {
                 activeRecipe = recipe.getId();
                 progress = 0;
                 nextRecipe = (index + 1) % recipes.size();
@@ -168,7 +177,7 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
     }
 
     @Override
-    public void tick(@Nullable Entity entity, Level level, BlockPos pos) {
+    public void tick(@Nullable Entity entity, Level level, @NotNull BlockPos pos) {
         if (level.isClientSide || !isEnabled()) {
             return;
         }
@@ -180,11 +189,19 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
             burnTime--;
         }
         MechanicalPressRecipe recipe = selectRecipe(level);
+        previewStack.setStackInSlot(
+                0,
+                recipe == null
+                        ? ItemStack.EMPTY
+                        : recipe.getResultItem(level.registryAccess()).copy()
+        );
+
         if (recipe != null) {
             // Like the fuel press, do not ignite a replacement on the tick the old fuel expires.
             if (!wasBurning) {
                 igniteFuel();
             }
+            setProcessingTime(recipe.getProcessingTime());
             powered = burnTime <= 0 && consumeBatteryEnergy();
             if (burnTime > 0 || powered) {
                 // No minimum-time override or selection-only tick: exactly processingTime work ticks.
@@ -211,5 +228,13 @@ public class PressUpgradeWrapper extends UpgradeWrapperBase<PressUpgradeWrapper,
         powered = false;
         saveState();
         super.setEnabled(enabled);
+    }
+
+    public int getProcessingTime() {
+        return processingTime;
+    }
+
+    public void setProcessingTime(int processingTime) {
+        this.processingTime = processingTime;
     }
 }

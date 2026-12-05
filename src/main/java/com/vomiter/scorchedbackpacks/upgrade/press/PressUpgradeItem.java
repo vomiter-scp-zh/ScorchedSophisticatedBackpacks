@@ -1,4 +1,4 @@
-package com.vomiter.scorchedbackpacks.upgrade;
+package com.vomiter.scorchedbackpacks.upgrade.press;
 
 import net.p3pp3rf1y.sophisticatedbackpacks.Config;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase;

@@ -1,6 +1,6 @@
 package com.vomiter.scorchedbackpacks.client;
 
-import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeContainer;
+import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeContainer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,7 +11,7 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.CompositeWidgetBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.WidgetBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Dimension;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.GuiHelper;
-import com.vomiter.scorchedbackpacks.upgrade.PressUpgradeWrapper;
+import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeWrapper;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTab;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
@@ -34,20 +34,25 @@ public class PressUpgradeTab extends UpgradeSettingsTab<PressUpgradeContainer> {
         Slot slot = getContainer().getFuelSlot();
         slot.x = fuel.getX() + 1 - screen.getGuiLeft();
         slot.y = fuel.getY() + 17 - screen.getGuiTop();
+        Slot previewSlot = getContainer().getPreviewSlot();
+        previewSlot.x = fuel.getX() + 1 - screen.getGuiLeft() + 32;
+        previewSlot.y = fuel.getY() + 17 - screen.getGuiTop();
     }
 
     private static class FuelControl extends CompositeWidgetBase<WidgetBase> {
-        private static final ResourceLocation PRESS_TEXTURE = new ResourceLocation("scguns", "textures/gui/mechanical_press_gui.png");
+        private static final ResourceLocation PRESS_TEXTURE = ResourceLocation.fromNamespaceAndPath("scguns", "textures/gui/mechanical_press_gui.png");
         private final PressUpgradeContainer container;
 
         private FuelControl(Position position, PressUpgradeContainer container) {
-            super(position, new Dimension(54, 34));
+            super(position, new Dimension(54, 36));
             this.container = container;
         }
 
         @Override
         protected void renderBg(GuiGraphics graphics, Minecraft minecraft, int mouseX, int mouseY) {
             GuiHelper.renderSlotsBackground(graphics, x, y + 16, 1, 1);
+            GuiHelper.renderSlotsBackground(graphics, x + 32, y + 16, 1, 1);
+
             // Unlit flame and fuel slot use the original press atlas (256 x 256).
             graphics.blit(PRESS_TEXTURE, x + 2, y, 86, 46, 14, 13);
             PressUpgradeWrapper wrapper = container.getUpgradeWrapper();
@@ -58,6 +63,32 @@ public class PressUpgradeTab extends UpgradeSettingsTab<PressUpgradeContainer> {
             }
             if (wrapper.isPowered()) {
                 graphics.drawString(minecraft.font, "FE", x + 22, y + 3, 0x55FFFF, false);
+            }
+
+            // below preview slot。
+            int barX = x + 32;
+            int barY = y + 35;
+            int barWidth = 18;
+            int barHeight = 1;
+
+            graphics.fill(
+                    barX, barY,
+                    barX + barWidth, barY + barHeight,
+                    0xFF373737
+            );
+
+            int total = wrapper.getProcessingTime();
+            if (total > 0) {
+                int filledWidth = (int) Math.min(
+                        barWidth,
+                        (long) wrapper.getProgress() * barWidth / total
+                );
+
+                graphics.fill(
+                        barX, barY,
+                        barX + filledWidth, barY + barHeight,
+                        0xFFFFB347
+                );
             }
         }
 
