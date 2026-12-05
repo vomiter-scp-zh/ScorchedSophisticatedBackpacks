@@ -42,6 +42,12 @@ public abstract class ProcessingUpgradeTab<W extends ProcessingUpgradeWrapper<W,
 
     private static class FuelControl extends CompositeWidgetBase<WidgetBase> {
         private static final ResourceLocation PRESS_TEXTURE = ResourceLocation.fromNamespaceAndPath("scguns", "textures/gui/mechanical_press_gui.png");
+        private static final ResourceLocation BATTERY_EMPTY_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+                "scorched_sophisticated_backpacks", "textures/gui/battery_empty.png");
+        private static final ResourceLocation BATTERY_FULL_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+                "scorched_sophisticated_backpacks", "textures/gui/battery_full.png");
+        private static final int BATTERY_WIDTH = 16;
+        private static final int BATTERY_HEIGHT = 12;
         private final ProcessingUpgradeContainer<?, ?> container;
 
         private FuelControl(Position position, ProcessingUpgradeContainer<?, ?> container) {
@@ -54,16 +60,25 @@ public abstract class ProcessingUpgradeTab<W extends ProcessingUpgradeWrapper<W,
             GuiHelper.renderSlotsBackground(graphics, x, y + 16, 1, 1);
             GuiHelper.renderSlotsBackground(graphics, x + 32, y + 16, 1, 1);
 
-            // Unlit flame and fuel slot use the original press atlas (256 x 256).
-            graphics.blit(PRESS_TEXTURE, x + 2, y, 86, 46, 14, 13);
             ProcessingUpgradeWrapper<?, ?, ?> wrapper = container.getUpgradeWrapper();
-            if (wrapper.getBurnTime() > 0 || wrapper.isPowered()) {
-                int height = wrapper.isPowered() ? 12 : Math.min(12,
-                        wrapper.getBurnTime() * 12 / Math.max(1, wrapper.getMaxBurnTime()));
-                graphics.blit(PRESS_TEXTURE, x + 2, y + 12 - height, 176, 12 - height, 14, height + 1);
-            }
-            if (wrapper.isPowered()) {
-                graphics.drawString(minecraft.font, "FE", x + 22, y + 3, 0x55FFFF, false);
+            if (wrapper.getBurnTime() <= 0 && wrapper.getBatteryEnergyStored() > 0) {
+                int batteryX = x + 1;
+                graphics.blit(BATTERY_EMPTY_TEXTURE, batteryX, y, 0, 0,
+                        BATTERY_WIDTH, BATTERY_HEIGHT, BATTERY_WIDTH, BATTERY_HEIGHT);
+                int height = (int) (wrapper.getBatteryEnergyStored() * BATTERY_HEIGHT / wrapper.getBatteryCapacity());
+                if (height > 0) {
+                    int top = BATTERY_HEIGHT - height;
+                    graphics.blit(BATTERY_FULL_TEXTURE, batteryX, y + top, 0, top,
+                            BATTERY_WIDTH, height, BATTERY_WIDTH, BATTERY_HEIGHT);
+                }
+            } else {
+                // Original flame when burning fuel, or when there is no stored battery energy.
+                graphics.blit(PRESS_TEXTURE, x + 2, y, 86, 46, 14, 13);
+                if (wrapper.getBurnTime() > 0) {
+                    int height = Math.min(12,
+                            wrapper.getBurnTime() * 12 / Math.max(1, wrapper.getMaxBurnTime()));
+                    graphics.blit(PRESS_TEXTURE, x + 2, y + 12 - height, 176, 12 - height, 14, height + 1);
+                }
             }
 
             // below preview slot。

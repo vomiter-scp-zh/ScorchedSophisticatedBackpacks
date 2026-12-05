@@ -1,8 +1,10 @@
 package com.vomiter.scorchedbackpacks.upgrade.press;
 
+import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting;
 import com.vomiter.scorchedbackpacks.upgrade.processing.ProcessingUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
@@ -33,6 +35,11 @@ public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWr
 
     @Override
     protected Optional<CraftingPlan> findCraftingPlan(MechanicalPressRecipe recipe, Level level) {
-        return PressCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(), recipe, level);
+        if (recipe.getIngredients().size() > 3) {
+            return Optional.empty();
+        }
+        return MachineCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(), recipe.getIngredients(),
+                recipe.getResultItem(level.registryAccess()),
+                recipe.requiresMold() ? recipe.getMoldItem() : Ingredient.EMPTY);
     }
 }

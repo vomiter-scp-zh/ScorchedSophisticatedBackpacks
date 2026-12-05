@@ -51,6 +51,8 @@ public abstract class ProcessingUpgradeWrapper<
     private int burnTime;
     private int maxBurnTime;
     private boolean powered;
+    private long batteryEnergyStored;
+    private long batteryCapacity;
     @Nullable private ResourceLocation activeRecipe;
     private int progress;
     private int nextRecipe;
@@ -68,6 +70,8 @@ public abstract class ProcessingUpgradeWrapper<
         maxBurnTime = Math.max(burnTime, state.getInt("maxBurnTime"));
         progress = Math.max(0, state.getInt("progress"));
         powered = state.getBoolean("powered");
+        batteryEnergyStored = state.getLong("batteryEnergyStored");
+        batteryCapacity = state.getLong("batteryCapacity");
         processingTime = 0;
         if (state.contains("recipe")) {
             activeRecipe = ResourceLocation.tryParse(state.getString("recipe"));
@@ -107,6 +111,27 @@ public abstract class ProcessingUpgradeWrapper<
         return powered;
     }
 
+    public long getBatteryEnergyStored() {
+        return batteryEnergyStored;
+    }
+
+    public long getBatteryCapacity() {
+        return batteryCapacity;
+    }
+
+    private boolean updateBatteryState() {
+        long energy = 0;
+        long capacity = 0;
+        for (BatteryUpgradeWrapper battery : storageWrapper.getUpgradeHandler().getTypeWrappers(BatteryUpgradeItem.TYPE)) {
+            energy += battery.getEnergyStored();
+            capacity += battery.getMaxEnergyStored();
+        }
+        boolean changed = energy != batteryEnergyStored || capacity != batteryCapacity;
+        batteryEnergyStored = energy;
+        batteryCapacity = capacity;
+        return changed;
+    }
+
     public int getProgress() {
         return progress;
     }
@@ -118,6 +143,8 @@ public abstract class ProcessingUpgradeWrapper<
         state.putInt("maxBurnTime", maxBurnTime);
         state.putInt("progress", progress);
         state.putBoolean("powered", powered);
+        state.putLong("batteryEnergyStored", batteryEnergyStored);
+        state.putLong("batteryCapacity", batteryCapacity);
         if (activeRecipe != null) {
             state.putString("recipe", activeRecipe.toString());
             state.put("preview", previewStack.serializeNBT());
@@ -232,7 +259,9 @@ public abstract class ProcessingUpgradeWrapper<
                 progress = 0;
             }
         }
-        if (hadState || burnTime > 0 || powered || activeRecipe != null) {
+        // Snapshot after this tick's extraction; also sync charging/removal while idle.
+        boolean batteryChanged = updateBatteryState();
+        if (hadState || burnTime > 0 || powered || activeRecipe != null || batteryChanged) {
             saveState();
         }
     }

@@ -1,6 +1,9 @@
 package com.vomiter.scorchedbackpacks;
 
 import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeContainer;
+import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeContainer;
+import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeItem;
+import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeItem;
 import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeWrapper;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -27,6 +30,11 @@ public class ScorchedBackpacks {
     public static final UpgradeContainerType<PressUpgradeWrapper, PressUpgradeContainer> AMMO_CONTAINER =
             new UpgradeContainerType<>(PressUpgradeContainer::new);
 
+    public static final RegistryObject<MaceratorUpgradeItem> MACERATOR_UPGRADE =
+            ITEMS.register("macerator_upgrade", MaceratorUpgradeItem::new);
+    public static final UpgradeContainerType<MaceratorUpgradeWrapper, MaceratorUpgradeContainer> MACERATOR_CONTAINER =
+            new UpgradeContainerType<>(MaceratorUpgradeContainer::new);
+
     public ScorchedBackpacks() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
@@ -37,12 +45,16 @@ public class ScorchedBackpacks {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> UpgradeContainerRegistry.register(AMMO_UPGRADE.getId(), AMMO_CONTAINER));
+        event.enqueueWork(() -> {
+            UpgradeContainerRegistry.register(AMMO_UPGRADE.getId(), AMMO_CONTAINER);
+            UpgradeContainerRegistry.register(MACERATOR_UPGRADE.getId(), MACERATOR_CONTAINER);
+        });
     }
 
     private void creativeContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(AMMO_UPGRADE);
+            event.accept(MACERATOR_UPGRADE);
         }
     }
 }
