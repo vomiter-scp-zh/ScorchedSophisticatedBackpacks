@@ -4,9 +4,9 @@
   "package": "com.vomiter.scorchedbackpacks.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    ],
-  "client": [
+    "battery.BatteryUpgradeWrapperMixin"
   ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   },
