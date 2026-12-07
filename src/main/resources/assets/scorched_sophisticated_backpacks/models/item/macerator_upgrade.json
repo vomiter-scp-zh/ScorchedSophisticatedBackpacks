@@ -1,3 +1,6 @@
 {
-  "parent": "scorched_sophisticated_backpacks:item/press_upgrade"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "scorched_sophisticated_backpacks:item/macerator_upgrade"
+  }
 }

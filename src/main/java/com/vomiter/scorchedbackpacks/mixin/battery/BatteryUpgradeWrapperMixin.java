@@ -104,19 +104,6 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
     @Unique
     private void scorched$storeResult(ItemStack result, Level level, BlockPos pos) {
         ItemStack remaining = result.copy();
-        ItemStack existing = inventory.getStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT);
-        if (existing.isEmpty() || ItemHandlerHelper.canItemStacksStack(existing, remaining)) {
-            int limit = Math.min(inventory.getSlotLimit(BatteryUpgradeWrapper.OUTPUT_SLOT), remaining.getMaxStackSize());
-            int inserted = Math.min(remaining.getCount(), Math.max(0, limit - existing.getCount()));
-            if (inserted > 0) {
-                // A recipe result need not itself be chargeable. The slot's player-insertion filter
-                // does not apply to internally produced items; its one-item limit still does.
-                ItemStack output = existing.isEmpty() ? remaining.copyWithCount(inserted)
-                        : existing.copyWithCount(existing.getCount() + inserted);
-                inventory.setStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT, output);
-                remaining.shrink(inserted);
-            }
-        }
         remaining = InventoryHelper.insertIntoInventory(remaining, storageWrapper.getInventoryHandler(), false);
         if (!remaining.isEmpty()) {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, remaining);
