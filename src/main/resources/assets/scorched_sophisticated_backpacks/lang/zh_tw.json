@@ -4,7 +4,7 @@
   "gui.scorched_sophisticated_backpacks.press": "沖壓",
   "gui.scorched_sophisticated_backpacks.press.tooltip": "選擇想要的沖壓製品並在下方放入燃料。沒有燃燒中的燃料時，使用同背包的電池供電。",
   "item.scorched_sophisticated_backpacks.macerator_upgrade": "粉碎升級",
-  "item.scorched_sophisticated_backpacks.macerator_upgrade.tooltip": "以 100 個工作 tick 自動執行粉碎配方。需要燃料，或由同背包的電池升級每個工作 tick 提供 50 FE。",
+  "item.scorched_sophisticated_backpacks.macerator_upgrade.tooltip": "自動執行粉碎配方。需要燃料，或由同背包的電池升級每個工作 tick 提供 50 FE。",
   "gui.scorched_sophisticated_backpacks.macerator": "粉碎",
   "gui.scorched_sophisticated_backpacks.macerator.tooltip": "篩選想要的粉碎製品並在下方放入燃料。沒有燃燒中的燃料時，使用同背包的電池供電。"
 }
