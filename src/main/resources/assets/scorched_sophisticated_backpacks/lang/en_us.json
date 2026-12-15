@@ -1,10 +1,10 @@
 {
   "item.scorched_sophisticated_backpacks.press_upgrade": "Press Upgrade",
-  "item.scorched_sophisticated_backpacks.press_upgrade.tooltip": "Automatically process press recipe. Requires fuel or 50 FE per working tick from a Battery Upgrade in this backpack.",
+  "item.scorched_sophisticated_backpacks.press_upgrade.tooltip": "Automatically processes press recipes using fuel or a Battery Upgrade.",
   "gui.scorched_sophisticated_backpacks.press": "Press",
-  "gui.scorched_sophisticated_backpacks.press.tooltip": "Select desired process result and insert fuel below. Uses this backpack’s Battery when no fuel is burning.",
+  "gui.scorched_sophisticated_backpacks.press.tooltip": "Select an output and add fuel below. Uses battery power when fuel runs out (50 FE/t).",
   "item.scorched_sophisticated_backpacks.macerator_upgrade": "Macerator Upgrade",
-  "item.scorched_sophisticated_backpacks.macerator_upgrade.tooltip": "Automatically process macerator recipes. Requires fuel or 50 FE per working tick from a Battery Upgrade in this backpack.",
+  "item.scorched_sophisticated_backpacks.macerator_upgrade.tooltip": "Automatically processes macerator recipes using fuel or a Battery Upgrade.",
   "gui.scorched_sophisticated_backpacks.macerator": "Macerator",
-  "gui.scorched_sophisticated_backpacks.macerator.tooltip": "Filter desired macerator products and insert fuel below. Uses this backpack’s Battery when no fuel is burning."
+  "gui.scorched_sophisticated_backpacks.macerator.tooltip": "Select an output and add fuel below. Uses battery power when fuel runs out (50 FE/t)."
 }
