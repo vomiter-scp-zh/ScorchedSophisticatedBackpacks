@@ -3,6 +3,7 @@ package com.vomiter.scorchedbackpacks.mixin.battery;
 import com.vomiter.scorchedbackpacks.ScorchedBackpackDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import top.ribs.scguns.client.screen.LightningBatteryRecipe;
+import top.ribs.scguns.common.recipe.ContainerRecipeInput;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -57,8 +59,10 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
     @Inject(method = "isValidEnergyItem", at = @At("HEAD"), cancellable = true)
     private void scorched$allowLightningBatteryInput(ItemStack stack, boolean isOutput,
                                                      CallbackInfoReturnable<Boolean> cir) {
+        ContainerRecipeInput recipeInput = new ContainerRecipeInput(new SimpleContainer(stack));
+
         if (isOutput && !RecipeHelper.getRecipesOfType(LightningBatteryRecipe.Type.INSTANCE,
-                new SingleRecipeInput(stack)).isEmpty()) {
+                recipeInput).isEmpty()) {
             cir.setReturnValue(true);
         }
     }
@@ -71,7 +75,7 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
         }
 
         ItemStack toReceiveEnergy = getInventory().getStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT);
-        SingleRecipeInput recipeInput = new SingleRecipeInput(toReceiveEnergy);
+        ContainerRecipeInput recipeInput = new ContainerRecipeInput(new SimpleContainer(toReceiveEnergy));
         LightningBatteryRecipe recipe = level.getRecipeManager()
                 .getRecipeFor(LightningBatteryRecipe.Type.INSTANCE, recipeInput, level)
                 .map(RecipeHolder::value)

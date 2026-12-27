@@ -32,7 +32,7 @@ dependencies {
     implementation "curse.maven:sophisticated-core-618298:8838842"
 
     runtimeOnly "curse.maven:framework-549225:7530361"
-    compileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    //compileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
     compileOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
 
     //runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"

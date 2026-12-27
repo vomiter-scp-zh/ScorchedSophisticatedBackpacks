@@ -9,11 +9,12 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import top.ribs.scguns.client.screen.MechanicalPressRecipe;
+import top.ribs.scguns.common.recipe.ContainerRecipeInput;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWrapper, PressUpgradeItem, MechanicalPressRecipe, MechanicalPressRecipe.Input> {
+public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWrapper, PressUpgradeItem, MechanicalPressRecipe, ContainerRecipeInput> {
     public PressUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
     }
