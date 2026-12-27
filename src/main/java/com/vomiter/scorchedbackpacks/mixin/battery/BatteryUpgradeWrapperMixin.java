@@ -5,12 +5,12 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.EnergyStorage;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeItem;
@@ -47,16 +47,13 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
     @Shadow public abstract int getMaxEnergyStored();
 
     @Shadow
-    private void receiveFromStorage(IEnergyStorage energyStorage) {}
-
-    @Shadow
-    private void extractToStorage(IEnergyStorage energyStorage) {}
+    protected abstract void extractToStorage(ItemStack energyContainer, IEnergyStorage energyStorage);
 
     @Inject(method = "isValidEnergyItem", at = @At("HEAD"), cancellable = true)
     private void scorched$allowLightningBatteryInput(ItemStack stack, boolean isOutput,
                                                      CallbackInfoReturnable<Boolean> cir) {
         if (isOutput && !RecipeHelper.getRecipesOfType(LightningBatteryRecipe.Type.INSTANCE,
-                new SimpleContainer(stack)).isEmpty()) {
+                new SingleRecipeInput(stack)).isEmpty()) {
             cir.setReturnValue(true);
         }
     }
@@ -68,7 +65,7 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
             return;
         }
         ItemStack input = inventory.getStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT);
-        SimpleContainer recipeInput = new SimpleContainer(input);
+        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
         LightningBatteryRecipe recipe = level.getRecipeManager()
                 .getRecipeFor(LightningBatteryRecipe.Type.INSTANCE, recipeInput, level).orElse(null);
         if (recipe == null) {
@@ -78,7 +75,7 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
         ci.cancel();
         if (energyStored < getMaxEnergyStored()) {
             inventory.getStackInSlot(BatteryUpgradeWrapper.INPUT_SLOT)
-                    .getCapability(ForgeCapabilities.ENERGY).ifPresent(this::receiveFromStorage);
+                    .getCapability(Capabilities.EnergyStorage.ITEM).ifPresent(this::receiveFromStorage);
         }
 
         int stored = NBTHelper.getInt(upgrade, SCORCHED_VIRTUAL_ENERGY_TAG).orElse(0);

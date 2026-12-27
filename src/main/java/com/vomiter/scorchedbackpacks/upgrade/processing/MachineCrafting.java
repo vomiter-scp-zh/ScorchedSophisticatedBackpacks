@@ -3,7 +3,7 @@ package com.vomiter.scorchedbackpacks.upgrade.processing;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler;
 
 import java.util.ArrayList;
@@ -54,7 +54,8 @@ public final class MachineCrafting {
             return;
         }
         ItemStack toolStack = craftingPlan.resultingStacks().get(craftingPlan.toolSlot());
-        if (toolStack.isDamageableItem() && toolStack.hurt(1, level.random, null)) {
+        if (toolStack.isDamageableItem()) {
+            toolStack.getItem().damageItem(toolStack,1, null, stack->{});
             toolStack.shrink(1);
         }
     }
@@ -222,7 +223,7 @@ public final class MachineCrafting {
                 if (existingStack.isEmpty() || !canInsertIntoSlot(slot, stackToInsert)) {
                     continue;
                 }
-                if (!ItemHandlerHelper.canItemStacksStack(existingStack, stackToInsert)) {
+                if (!ItemStack.isSameItemSameComponents(existingStack, stackToInsert)) {
                     continue;
                 }
                 int acceptedCount = getAcceptedCount(slot, stackToInsert, remainingCount);

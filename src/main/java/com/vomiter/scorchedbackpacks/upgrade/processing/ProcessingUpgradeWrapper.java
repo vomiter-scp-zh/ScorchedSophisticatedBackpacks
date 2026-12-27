@@ -5,14 +5,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.SimpleContainer;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
@@ -29,9 +30,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public abstract class ProcessingUpgradeWrapper<
-        W extends ProcessingUpgradeWrapper<W, I, R>, I extends UpgradeItemBase<W>,
-        R extends Recipe<SimpleContainer>> extends UpgradeWrapperBase<W, I>
+public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrapper<W, I, R>, I extends UpgradeItemBase<W>, R extends Recipe<RecipeInput>>
+        extends UpgradeWrapperBase<W, I>
         implements ITickableUpgrade, IFilteredUpgrade {
     private final String stateTag;
     // Both powered machines consume 50 FE per working tick in SCG 0.5.5.
@@ -40,7 +40,7 @@ public abstract class ProcessingUpgradeWrapper<
     private final ItemStackHandler fuel = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) > 0;
+            return stack.getItem().getBurnTime(stack, RecipeType.SMELTING) > 0;
         }
 
         @Override

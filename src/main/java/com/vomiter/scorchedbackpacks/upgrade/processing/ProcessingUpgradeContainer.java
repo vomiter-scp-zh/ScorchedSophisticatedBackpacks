@@ -45,8 +45,8 @@ public abstract class ProcessingUpgradeContainer<W extends ProcessingUpgradeWrap
     }
 
     @Override
-    public void handleMessage(CompoundTag data) {
-        filter.handleMessage(data);
+    public void handlePacket(CompoundTag data) {
+        filter.handlePacket(data);
     }
 
     public Slot getPreviewSlot() {

@@ -6,10 +6,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.event.TickEvent;
-import net.p3pp3rf1y.sophisticatedbackpacks.api.CapabilityBackpackWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeWrapper;
 import top.ribs.scguns.common.exosuit.ExoSuitData;
@@ -24,12 +23,12 @@ import java.util.UUID;
 public final class ExoSuitBatteryHandler {
     private ExoSuitBatteryHandler() {}
 
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || event.player.level().isClientSide
-                || !event.player.isAlive() || !ServerConfig.EXOSUIT_BATTERY_SUPPLY.get()) {
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if ( event.getEntity().level().isClientSide
+                || !event.getEntity().isAlive() || !ServerConfig.EXOSUIT_BATTERY_SUPPLY.get()) {
             return;
         }
-        supplyEquippedCore(event.player, ServerConfig.EXOSUIT_FE_PER_TICK.get());
+        supplyEquippedCore(event.getEntity(), ServerConfig.EXOSUIT_FE_PER_TICK.get());
     }
 
     public static int supplyEquippedCore(Player player, int limit) {
@@ -50,7 +49,7 @@ public final class ExoSuitBatteryHandler {
             if (definition == null || !"power_core".equals(definition.getType())) {
                 continue;
             }
-            IEnergyStorage target = core.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+            IEnergyStorage target = core.getCapability(Capabilities.EnergyStorage.ITEM);
             if (target == null || !target.canReceive() || target.receiveEnergy(limit, true) <= 0) {
                 return 0;
             }
