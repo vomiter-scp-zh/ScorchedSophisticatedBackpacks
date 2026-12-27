@@ -1,5 +1,6 @@
 package com.vomiter.scorchedbackpacks.upgrade.processing;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -55,7 +56,7 @@ public final class MachineCrafting {
         }
         ItemStack toolStack = craftingPlan.resultingStacks().get(craftingPlan.toolSlot());
         if (toolStack.isDamageableItem()) {
-            toolStack.getItem().damageItem(toolStack,1, null, stack->{});
+            toolStack.hurtAndBreak(1, (ServerLevel) level, null, item -> {});
         }
     }
 

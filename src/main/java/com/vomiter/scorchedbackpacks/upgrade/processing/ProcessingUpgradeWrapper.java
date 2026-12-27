@@ -52,9 +52,10 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
 
         fuel = new ComponentItemHandler(
                 upgrade, ScorchedBackpackDataComponents.FUEL.get(), 1) {
+
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return stack.getBurnTime(RecipeType.SMELTING) > 0;
+                return true;
             }
 
             @Override

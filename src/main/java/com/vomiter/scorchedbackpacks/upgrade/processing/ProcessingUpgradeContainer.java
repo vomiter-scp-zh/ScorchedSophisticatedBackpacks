@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.SlotSuppliedHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
@@ -20,7 +21,12 @@ public abstract class ProcessingUpgradeContainer<W extends ProcessingUpgradeWrap
     protected ProcessingUpgradeContainer(Player player, int id, W wrapper, UpgradeContainerType<W, C> type) {
         super(player, id, wrapper, type);
         filter = new FilterLogicContainer<>(supplyFromWrapper(ProcessingUpgradeWrapper::getFilterLogic), this, slots::add);
-        fuelSlot = new SlotSuppliedHandler(supplyFromWrapper(ProcessingUpgradeWrapper::getFuelInventory), 0, -100, -100);
+        fuelSlot = new SlotSuppliedHandler(supplyFromWrapper(ProcessingUpgradeWrapper::getFuelInventory), 0, -100, -100){
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return super.mayPlace(stack) && stack.getBurnTime(RecipeType.SMELTING) > 0;
+            }
+        };
         previewSlot = new SlotSuppliedHandler(supplyFromWrapper(ProcessingUpgradeWrapper::getPreviewStack), 0, -100, -100){
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
