@@ -11,7 +11,7 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicContainer;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class ProcessingUpgradeContainer<W extends ProcessingUpgradeWrapper<W, ?, ?>,
+public abstract class ProcessingUpgradeContainer<W extends ProcessingUpgradeWrapper<W, ?, ?, ?>,
         C extends ProcessingUpgradeContainer<W, C>> extends UpgradeContainerBase<W, C> {
     private final FilterLogicContainer<FilterLogic> filter;
     private final Slot fuelSlot;

@@ -1,24 +1,21 @@
 package com.vomiter.scorchedbackpacks.upgrade.processing;
 
+import com.vomiter.scorchedbackpacks.ScorchedBackpackDataComponents;
+import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.SimpleContainer;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase;
-import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.items.ComponentItemHandler;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogic;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.IFilteredUpgrade;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.ITickableUpgrade;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
+import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
+import net.p3pp3rf1y.sophisticatedcore.upgrades.*;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeItem;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.battery.BatteryUpgradeWrapper;
 import org.jetbrains.annotations.NotNull;
@@ -30,24 +27,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrapper<W, I, R>, I extends UpgradeItemBase<W>, R extends Recipe<RecipeInput>>
+public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrapper<W, I, R, RIN>, I extends UpgradeItemBase<W>, R extends Recipe<RIN>, RIN extends RecipeInput>
         extends UpgradeWrapperBase<W, I>
         implements ITickableUpgrade, IFilteredUpgrade {
-    private final String stateTag;
     // Both powered machines consume 50 FE per working tick in SCG 0.5.5.
     public static final int FE_PER_WORK_TICK = 50;
     private final FilterLogic filter;
-    private final ItemStackHandler fuel = new ItemStackHandler(1) {
-        @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.getItem().getBurnTime(stack, RecipeType.SMELTING) > 0;
-        }
-
-        @Override
-        protected void onContentsChanged(int slot) {
-            saveState();
-        }
-    };
+    private final ComponentItemHandler fuel;
     private int burnTime;
     private int maxBurnTime;
     private boolean powered;
@@ -56,16 +42,37 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
     @Nullable private ResourceLocation activeRecipe;
     private int progress;
     private int nextRecipe;
-    private final ItemStackHandler previewStack = new ItemStackHandler(1){};
+    private final ComponentItemHandler previewStack;
     private int processingTime;
 
-    protected ProcessingUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler, String stateTag) {
+    protected ProcessingUpgradeWrapper(
+            IStorageWrapper storage, ItemStack upgrade,
+            Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
-        this.stateTag = stateTag;
-        filter = new FilterLogic(upgrade, saveHandler, 9, stack -> true);
+
+        fuel = new ComponentItemHandler(
+                upgrade, ScorchedBackpackDataComponents.FUEL.get(), 1) {
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return stack.getBurnTime(RecipeType.SMELTING) > 0;
+            }
+
+            @Override
+            protected void onContentsChanged(int slot,
+                                             ItemStack oldStack, ItemStack newStack) {
+                super.onContentsChanged(slot, oldStack, newStack);
+                save();
+            }
+        };
+        previewStack = new ComponentItemHandler(
+                upgrade, ScorchedBackpackDataComponents.PREVIEW.get(), 1);
+
+        filter = new FilterLogic(upgrade, saveHandler, 9,
+                ModCoreDataComponents.FILTER_ATTRIBUTES);
         filter.setAllowByDefault(true);
-        CompoundTag state = upgrade.getOrCreateTag().getCompound(stateTag);
-        fuel.deserializeNBT(state.getCompound("fuel"));
+
+        CompoundTag state = upgrade.getOrDefault(
+                ScorchedBackpackDataComponents.PROCESSING_STATE, new CompoundTag());
         burnTime = Math.max(0, state.getInt("burnTime"));
         maxBurnTime = Math.max(burnTime, state.getInt("maxBurnTime"));
         progress = Math.max(0, state.getInt("progress"));
@@ -75,7 +82,6 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
         processingTime = 0;
         if (state.contains("recipe")) {
             activeRecipe = ResourceLocation.tryParse(state.getString("recipe"));
-            previewStack.deserializeNBT(state.getCompound("preview"));
             processingTime = Math.max(0, state.getInt("processingTime"));
         }
     }
@@ -93,11 +99,11 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
         return filter;
     }
 
-    public ItemStackHandler getFuelInventory() {
+    public ComponentItemHandler getFuelInventory() {
         return fuel;
     }
 
-    public ItemStackHandler getPreviewStack(){return previewStack;}
+    public ComponentItemHandler getPreviewStack(){return previewStack;}
 
     public int getBurnTime() {
         return burnTime;
@@ -138,7 +144,6 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
 
     private void saveState() {
         CompoundTag state = new CompoundTag();
-        state.put("fuel", fuel.serializeNBT());
         state.putInt("burnTime", burnTime);
         state.putInt("maxBurnTime", maxBurnTime);
         state.putInt("progress", progress);
@@ -147,10 +152,9 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
         state.putLong("batteryCapacity", batteryCapacity);
         if (activeRecipe != null) {
             state.putString("recipe", activeRecipe.toString());
-            state.put("preview", previewStack.serializeNBT());
             state.putInt("processingTime", processingTime);
         }
-        upgrade.getOrCreateTag().put(stateTag, state);
+        upgrade.set(ScorchedBackpackDataComponents.PROCESSING_STATE, state);
         save();
     }
 
@@ -158,6 +162,7 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
     private R selectRecipe(Level level) {
         if (activeRecipe != null) {
             R active = level.getRecipeManager().byKey(activeRecipe)
+                    .map(RecipeHolder::value)
                     .filter(getRecipeClass()::isInstance).map(getRecipeClass()::cast).orElse(null);
             if (active != null && filter.matchesFilter(active.getResultItem(level.registryAccess()))
                     && findCraftingPlan(active, level).isPresent()) {
@@ -166,17 +171,17 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
             activeRecipe = null;
             progress = 0;
         }
-        List<R> recipes = new ArrayList<>(level.getRecipeManager().getAllRecipesFor(getRecipeType()));
-        recipes.removeIf(recipe -> !filter.matchesFilter(recipe.getResultItem(level.registryAccess())));
-        recipes.sort(Comparator.comparing(recipe -> recipe.getId().toString()));
-        for (int offset = 0; offset < recipes.size(); offset++) {
-            int index = (nextRecipe + offset) % recipes.size();
-            R recipe = recipes.get(index);
-            if (findCraftingPlan(recipe, level).isPresent()) {
-                activeRecipe = recipe.getId();
+        List<RecipeHolder<R>> recipeHolders = new ArrayList<>(level.getRecipeManager().getAllRecipesFor(getRecipeType()));
+        recipeHolders.removeIf(holder -> !filter.matchesFilter(holder.value().getResultItem(level.registryAccess())));
+        recipeHolders.sort(Comparator.comparing(holder -> holder.id().toString()));
+        for (int offset = 0; offset < recipeHolders.size(); offset++) {
+            int index = (nextRecipe + offset) % recipeHolders.size();
+            RecipeHolder<R> recipeHolder = recipeHolders.get(index);
+            if (findCraftingPlan(recipeHolder.value(), level).isPresent()) {
+                activeRecipe = recipeHolder.id();
                 progress = 0;
-                nextRecipe = (index + 1) % recipes.size();
-                return recipe;
+                nextRecipe = (index + 1) % recipeHolders.size();
+                return recipeHolder.value();
             }
         }
         return null;
@@ -184,7 +189,7 @@ public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrappe
 
     private void igniteFuel() {
         ItemStack stack = fuel.getStackInSlot(0);
-        int duration = ForgeHooks.getBurnTime(stack, RecipeType.SMELTING);
+        int duration = stack.getBurnTime(RecipeType.SMELTING);
         if (duration <= 0) {
             return;
         }

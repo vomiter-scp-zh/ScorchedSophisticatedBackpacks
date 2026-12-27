@@ -1,15 +1,18 @@
 package com.vomiter.scorchedbackpacks.mixin.battery;
 
+import com.vomiter.scorchedbackpacks.ScorchedBackpackDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeWrapperBase;
@@ -29,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import top.ribs.scguns.client.screen.LightningBatteryRecipe;
 
 import javax.annotation.Nullable;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @Mixin(value = BatteryUpgradeWrapper.class, remap = false)
@@ -36,7 +40,6 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
     @Unique
     private static final String SCORCHED_VIRTUAL_ENERGY_TAG = "scorchedLightningBatteryEnergy";
 
-    @Shadow @Final private ItemStackHandler inventory;
     @Shadow private int energyStored;
 
     protected BatteryUpgradeWrapperMixin(IStorageWrapper storageWrapper, ItemStack upgrade,
@@ -48,6 +51,12 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
 
     @Shadow
     protected abstract void extractToStorage(ItemStack energyContainer, IEnergyStorage energyStorage);
+
+    @Shadow
+    protected abstract void receiveFromStorage(ItemStack energyContainer, IEnergyStorage energyStorage);
+
+    @Shadow
+    public abstract IItemHandler getInventory();
 
     @Inject(method = "isValidEnergyItem", at = @At("HEAD"), cancellable = true)
     private void scorched$allowLightningBatteryInput(ItemStack stack, boolean isOutput,
@@ -64,33 +73,42 @@ public abstract class BatteryUpgradeWrapperMixin extends UpgradeWrapperBase<Batt
         if (level.isClientSide) {
             return;
         }
-        ItemStack input = inventory.getStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT);
-        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+
+        ItemStack toReceiveEnergy = getInventory().getStackInSlot(BatteryUpgradeWrapper.OUTPUT_SLOT);
+        SingleRecipeInput recipeInput = new SingleRecipeInput(toReceiveEnergy);
         LightningBatteryRecipe recipe = level.getRecipeManager()
-                .getRecipeFor(LightningBatteryRecipe.Type.INSTANCE, recipeInput, level).orElse(null);
+                .getRecipeFor(LightningBatteryRecipe.Type.INSTANCE, recipeInput, level)
+                .map(RecipeHolder::value)
+                .orElse(null);
         if (recipe == null) {
             return;
         }
         // Replace only recipe inputs' output charging; preserve the original input charging path.
         ci.cancel();
+
         if (energyStored < getMaxEnergyStored()) {
-            inventory.getStackInSlot(BatteryUpgradeWrapper.INPUT_SLOT)
-                    .getCapability(Capabilities.EnergyStorage.ITEM).ifPresent(this::receiveFromStorage);
+            ItemStack energyContainer = getInventory()
+                    .getStackInSlot(BatteryUpgradeWrapper.INPUT_SLOT);
+            IEnergyStorage source = energyContainer
+                    .getCapability(Capabilities.EnergyStorage.ITEM);
+            if (source != null) {
+                receiveFromStorage(energyContainer, source);
+            }
         }
 
-        int stored = NBTHelper.getInt(upgrade, SCORCHED_VIRTUAL_ENERGY_TAG).orElse(0);
+        int stored = Optional.ofNullable(upgrade.get(ScorchedBackpackDataComponents.LIGHTNING_BATTERY_ENERGY)).orElse(0);
         int required = recipe.getEnergyUse();
         // Retain prepaid FE even when switching to a cheaper recipe or temporarily removing its input.
         EnergyStorage virtualStorage = new EnergyStorage(Math.max(required, stored), Integer.MAX_VALUE, 0, stored);
-        extractToStorage(virtualStorage);
+        extractToStorage(toReceiveEnergy, virtualStorage);
         boolean complete = virtualStorage.getEnergyStored() >= required;
         int remainingEnergy = virtualStorage.getEnergyStored() - (complete ? required : 0);
         if (remainingEnergy != stored) {
-            NBTHelper.setInteger(upgrade, SCORCHED_VIRTUAL_ENERGY_TAG, remainingEnergy);
+            upgrade.set(ScorchedBackpackDataComponents.LIGHTNING_BATTERY_ENERGY, remainingEnergy);
         }
         if (complete) {
             ItemStack result = recipe.assemble(recipeInput, level.registryAccess());
-            inventory.extractItem(BatteryUpgradeWrapper.OUTPUT_SLOT, 1, false);
+            getInventory().extractItem(BatteryUpgradeWrapper.OUTPUT_SLOT, 1, false);
             scorched$storeResult(result, level, pos);
         }
         if (remainingEnergy != stored) {

@@ -17,7 +17,7 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTab;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.FilterLogicControl;
 
-public abstract class ProcessingUpgradeTab<W extends ProcessingUpgradeWrapper<W, ?, ?>,
+public abstract class ProcessingUpgradeTab<W extends ProcessingUpgradeWrapper<W, ?, ?, ?>,
         C extends ProcessingUpgradeContainer<W, C>> extends UpgradeSettingsTab<C> {
     private final FilterLogicControl.Basic filter;
     private final FuelControl fuel;
@@ -60,7 +60,7 @@ public abstract class ProcessingUpgradeTab<W extends ProcessingUpgradeWrapper<W,
             GuiHelper.renderSlotsBackground(graphics, x, y + 16, 1, 1);
             GuiHelper.renderSlotsBackground(graphics, x + 32, y + 16, 1, 1);
 
-            ProcessingUpgradeWrapper<?, ?, ?> wrapper = container.getUpgradeWrapper();
+            ProcessingUpgradeWrapper<?, ?, ?, ?> wrapper = container.getUpgradeWrapper();
             if (wrapper.getBurnTime() <= 0 && wrapper.getBatteryEnergyStored() > 0) {
                 int batteryX = x + 1;
                 graphics.blit(BATTERY_EMPTY_TEXTURE, batteryX, y, 0, 0,

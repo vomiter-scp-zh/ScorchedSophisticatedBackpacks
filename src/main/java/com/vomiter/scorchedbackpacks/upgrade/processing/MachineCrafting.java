@@ -56,7 +56,6 @@ public final class MachineCrafting {
         ItemStack toolStack = craftingPlan.resultingStacks().get(craftingPlan.toolSlot());
         if (toolStack.isDamageableItem()) {
             toolStack.getItem().damageItem(toolStack,1, null, stack->{});
-            toolStack.shrink(1);
         }
     }
 

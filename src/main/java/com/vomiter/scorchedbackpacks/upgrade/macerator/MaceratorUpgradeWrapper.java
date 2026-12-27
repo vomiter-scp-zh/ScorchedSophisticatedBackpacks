@@ -12,9 +12,9 @@ import top.ribs.scguns.client.screen.MaceratorRecipe;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class MaceratorUpgradeWrapper extends ProcessingUpgradeWrapper<MaceratorUpgradeWrapper, MaceratorUpgradeItem, MaceratorRecipe> {
+public class MaceratorUpgradeWrapper extends ProcessingUpgradeWrapper<MaceratorUpgradeWrapper, MaceratorUpgradeItem, MaceratorRecipe, MaceratorRecipe.Input> {
     public MaceratorUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
-        super(storage, upgrade, saveHandler, "scorchedMacerator");
+        super(storage, upgrade, saveHandler);
     }
 
     @Override

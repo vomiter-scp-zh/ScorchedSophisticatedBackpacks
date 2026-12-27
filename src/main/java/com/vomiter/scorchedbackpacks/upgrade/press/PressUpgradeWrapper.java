@@ -13,9 +13,9 @@ import top.ribs.scguns.client.screen.MechanicalPressRecipe;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWrapper, PressUpgradeItem, MechanicalPressRecipe> {
+public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWrapper, PressUpgradeItem, MechanicalPressRecipe, MechanicalPressRecipe.Input> {
     public PressUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
-        super(storage, upgrade, saveHandler, "scorchedPress");
+        super(storage, upgrade, saveHandler);
     }
 
     @Override
