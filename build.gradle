@@ -33,12 +33,12 @@ dependencies {
 
     runtimeOnly "curse.maven:framework-549225:7530361"
     compileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
-    runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    compileOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
+
+    //runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    runtimeOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
 
     runtimeOnly "curse.maven:geckolib-388172:8893490"
-
-    //runtimeOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
-
     implementation "curse.maven:curios-309927:6529130"
     implementation "curse.maven:jei-238222:8857687"
     runtimeOnly "curse.maven:playeranimator-658587:7389814"
