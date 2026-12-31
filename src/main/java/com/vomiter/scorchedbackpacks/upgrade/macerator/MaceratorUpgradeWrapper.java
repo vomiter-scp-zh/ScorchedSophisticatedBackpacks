@@ -13,7 +13,7 @@ import top.ribs.scguns.common.recipe.ContainerRecipeInput;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class MaceratorUpgradeWrapper extends ProcessingUpgradeWrapper<MaceratorUpgradeWrapper, MaceratorUpgradeItem, MaceratorRecipe, ContainerRecipeInput> {
+public class MaceratorUpgradeWrapper extends AbstractMaceratorUpgradeWrapper<MaceratorRecipe, ContainerRecipeInput> {
     public MaceratorUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
     }

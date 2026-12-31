@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public abstract class ProcessingUpgradeWrapper<W extends ProcessingUpgradeWrapper<W, I, R, RIN>, I extends UpgradeItemBase<W>, R extends Recipe<RIN>, RIN extends RecipeInput>
+public abstract class ProcessingUpgradeWrapper<W extends UpgradeWrapperBase<W, I>, I extends UpgradeItemBase<W>, R extends Recipe<RIN>, RIN extends RecipeInput>
         extends UpgradeWrapperBase<W, I>
         implements ITickableUpgrade, IFilteredUpgrade {
     // Both powered machines consume 50 FE per working tick in SCG 0.5.5.

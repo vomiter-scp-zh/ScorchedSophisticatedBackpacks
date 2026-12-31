@@ -14,7 +14,7 @@ import top.ribs.scguns.common.recipe.ContainerRecipeInput;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class PressUpgradeWrapper extends ProcessingUpgradeWrapper<PressUpgradeWrapper, PressUpgradeItem, MechanicalPressRecipe, ContainerRecipeInput> {
+public class PressUpgradeWrapper extends AbstractPressUpgradeWrapper<MechanicalPressRecipe, ContainerRecipeInput> {
     public PressUpgradeWrapper(IStorageWrapper storage, ItemStack upgrade, Consumer<ItemStack> saveHandler) {
         super(storage, upgrade, saveHandler);
     }

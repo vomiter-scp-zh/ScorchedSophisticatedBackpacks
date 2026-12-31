@@ -1,50 +1,176 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.120'
+    id 'net.neoforged.moddev' version '2.0.152'
     id 'idea'
-    id 'com.vomiter.neoforge-base'
-}
-
-vomiterNeoForge {
-    modId = mod_id
 }
 
 tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-
 version = mod_version
 group = mod_group_id
+
+sourceSets {
+    sadeast
+    elmo
+}
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+    exclude("src/generated/**/.cache")
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                url "https://cursemaven.com"
+            }
+        }
+        filter {
+            includeGroup "curse.maven"
+        }
+    }
+}
 
 base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-apply from: 'gradle/neo-forge-runs.gradle'
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.elmo)
+    addModdingDependenciesTo(sourceSets.sadeast)
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            sourceSet = sourceSets.elmo
+            gameDirectory = file("run/elmo")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            sourceSet = sourceSets.elmo
+            gameDirectory = file("run/elmo")
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        clientSadeast {
+            client()
+            sourceSet = sourceSets.sadeast
+            gameDirectory = file("run/sadeast")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        serverSadeast {
+            server()
+            sourceSet = sourceSets.sadeast
+            gameDirectory = file("run/sadeast")
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            sourceSet = sourceSets.elmo
+            gameDirectory = file("run/elmo")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+            sourceSet = sourceSets.elmo
+            gameDirectory = file("run/elmo")
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.elmo)
+            sourceSet(sourceSets.sadeast)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+    elmoImplementation.extendsFrom implementation
+    sadeastImplementation.extendsFrom implementation
+    elmoRuntimeOnly.extendsFrom runtimeOnly
+    sadeastRuntimeOnly.extendsFrom runtimeOnly
+
+    // Do not extend compileOnly: main uses ISS3's shared ABI, iss4 must never see ISS3.
+}
 
 dependencies {
+    implementation "curse.maven:sophisticated-backpacks-422301:10646142"
+    implementation "curse.maven:sophisticated-core-618298:10659179"
     implementation "curse.maven:sophisticated-backpacks-422301:8845926"
     implementation "curse.maven:sophisticated-core-618298:8838842"
-
     runtimeOnly "curse.maven:framework-549225:7530361"
-    //compileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
-    compileOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
-
-    //runtimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
-    runtimeOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
-
     runtimeOnly "curse.maven:geckolib-388172:8893490"
     implementation "curse.maven:curios-309927:6529130"
     implementation "curse.maven:jei-238222:8857687"
     runtimeOnly "curse.maven:playeranimator-658587:7389814"
+
+    sadeastImplementation sourceSets.main.output
+    elmoImplementation sourceSets.main.output
+    compileOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
+
+
+    sadeastCompileOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    elmoCompileOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
+    sadeastRuntimeOnly "curse.maven:scorched-guns-neoforged-1538807:8299074"
+    elmoRuntimeOnly "curse.maven:scorched-guns-2-0-5-5-unofficial-port-1709719:10077832"
 }
 
-// Example configuration to allow publishing using the maven-publish plugin
+// Only our compiled classes/resources are merged. None of the upstream JARs are embedded.
+tasks.named('jar', Jar) {
+    from sourceSets.elmo.output
+    from sourceSets.sadeast.output
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
@@ -58,10 +184,17 @@ publishing {
     }
 }
 
-sourceSets {
-    main {
-        resources {
-            srcDir 'src/generated/resources'
-        }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
     }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-Xdiags:verbose')
 }
