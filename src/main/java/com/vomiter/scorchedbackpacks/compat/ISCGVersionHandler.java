@@ -8,6 +8,7 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
+import top.ribs.scguns.common.exosuit.ExoSuitData;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -51,8 +52,6 @@ public interface ISCGVersionHandler {
         }
     }
 
-
-
     final class Holder {
         private static final ISCGVersionHandler INSTANCE = load();
 
@@ -71,4 +70,5 @@ public interface ISCGVersionHandler {
         }
     }
 
+    default void postCharge(){}
 }

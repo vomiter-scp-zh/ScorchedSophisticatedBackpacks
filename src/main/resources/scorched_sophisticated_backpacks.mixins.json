@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "elmo.battery.BatteryUpgradeWrapperMixin",
+    "elmo.exosuit.ExoSuitDataMixin",
     "sadeast.battery.BatteryUpgradeWrapperMixin"
   ],
   "plugin": "com.vomiter.scorchedbackpacks.SCBPMixinPlugin",
