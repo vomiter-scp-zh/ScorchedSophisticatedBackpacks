@@ -6,6 +6,7 @@ import com.vomiter.scorchedbackpacks.upgrade.macerator.AbstractMaceratorUpgradeW
 import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.press.AbstractPressUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeWrapper;
+import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 
 public class ELMOVersionHandler implements ISCGVersionHandler {
@@ -26,9 +27,9 @@ public class ELMOVersionHandler implements ISCGVersionHandler {
     }
 
     @Override
-    public void postCharge() {
-        ISCGVersionHandler.super.postCharge();
+    public void postCharge(ItemStack chestPiece) {
+        ISCGVersionHandler.super.postCharge(chestPiece);
         var map = ExoSuitDataMixin.getSlotCache();
-        map.clear();
+        map.remove(System.identityHashCode(chestPiece));
     }
 }

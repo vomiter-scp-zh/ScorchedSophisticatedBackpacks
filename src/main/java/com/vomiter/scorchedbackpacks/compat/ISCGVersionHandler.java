@@ -3,6 +3,7 @@ package com.vomiter.scorchedbackpacks.compat;
 import com.mojang.logging.LogUtils;
 import com.vomiter.scorchedbackpacks.upgrade.macerator.AbstractMaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.press.AbstractPressUpgradeWrapper;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.loading.FMLLoader;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 import org.objectweb.asm.ClassReader;
@@ -70,5 +71,5 @@ public interface ISCGVersionHandler {
         }
     }
 
-    default void postCharge(){}
+    default void postCharge(ItemStack chestPiece){}
 }

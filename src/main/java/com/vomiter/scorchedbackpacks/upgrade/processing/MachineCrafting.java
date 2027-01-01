@@ -4,13 +4,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler;
+import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 public final class MachineCrafting {
     private static final int NO_TOOL_SLOT = -1;
@@ -27,17 +29,17 @@ public final class MachineCrafting {
     }
 
     public static Optional<CraftingPlan> findCraftingPlan(InventoryHandler inventory,
-                                                         List<Ingredient> ingredients, ItemStack output) {
-        return findCraftingPlan(inventory, ingredients, output, Ingredient.EMPTY);
+                                                         List<Ingredient> ingredients, Assemble outputAssemble) {
+        return findCraftingPlan(inventory, ingredients, outputAssemble, Ingredient.EMPTY);
     }
 
     public static Optional<CraftingPlan> findCraftingPlan(InventoryHandler inventory,
-                                                         List<Ingredient> ingredients, ItemStack output,
+                                                         List<Ingredient> ingredients, Assemble outputAssemble,
                                                          Ingredient tool) {
-        if (output.isEmpty() || ingredients.isEmpty()) {
+        if (ingredients.isEmpty()) {
             return Optional.empty();
         }
-        return new CraftingSearch(inventory, ingredients, output).findPlan(tool);
+        return new CraftingSearch(inventory, ingredients, outputAssemble).findPlan(tool);
     }
 
     private static boolean matchesOriginalInventory(InventoryHandler inventory, List<ItemStack> originalStacks) {
@@ -70,19 +72,23 @@ public final class MachineCrafting {
         }
     }
 
+    @FunctionalInterface
+    public interface Assemble extends Function<List<ItemStack>, ItemStack>{}
+
     private static final class CraftingSearch {
         private final InventoryHandler inventory;
         private final List<ItemStack> originalStacks;
         private final int[] extractableCounts;
         private final List<Ingredient> orderedIngredients;
         private final int[] ingredientSlots;
-        private final ItemStack output;
+        private final Assemble assemble;
+        private final ArrayList<ItemStack> orderedIngredientItems = new ArrayList<>();
 
-        private CraftingSearch(InventoryHandler inventory, List<Ingredient> requiredIngredients, ItemStack output) {
+        private CraftingSearch(InventoryHandler inventory, List<Ingredient> requiredIngredients, Assemble assemble) {
             this.inventory = inventory;
-            this.output = output;
             originalStacks = new ArrayList<>(inventory.getSlots());
             extractableCounts = new int[inventory.getSlots()];
+            this.assemble = assemble;
             for (int slot = 0; slot < inventory.getSlots(); slot++) {
                 ItemStack originalStack = inventory.getStackInSlot(slot).copy();
                 originalStacks.add(originalStack);
@@ -171,7 +177,7 @@ public final class MachineCrafting {
         private Optional<CraftingPlan> simulateCraftingResult(int toolSlot) {
             SimulatedInventory simulatedInventory = new SimulatedInventory(inventory, originalStacks);
             List<ItemStack> craftingRemainders = consumeAssignedIngredients(simulatedInventory);
-            if (!simulatedInventory.tryInsert(output)) {
+            if (!simulatedInventory.tryInsert(assemble.apply(orderedIngredientItems))) {
                 return Optional.empty();
             }
             for (ItemStack craftingRemainder : craftingRemainders) {
@@ -181,7 +187,7 @@ public final class MachineCrafting {
                 }
             }
             // Capacity is checked before tool damage.
-            return Optional.of(new CraftingPlan(originalStacks, simulatedInventory.stacks, toolSlot));
+            return Optional.of(new CraftingPlan(originalStacks, simulatedInventory.getResultingStacks(), toolSlot));
         }
 
         private List<ItemStack> consumeAssignedIngredients(SimulatedInventory simulatedInventory) {
@@ -189,78 +195,52 @@ public final class MachineCrafting {
             for (int ingredientSlot : ingredientSlots) {
                 ItemStack consumedStack = originalStacks.get(ingredientSlot).copy();
                 consumedStack.setCount(1);
+                orderedIngredientItems.add(consumedStack.copy());
                 if (consumedStack.hasCraftingRemainingItem()) {
                     craftingRemainders.add(consumedStack.getCraftingRemainingItem());
                 }
                 if (!inventory.isInfinite(ingredientSlot)) {
-                    simulatedInventory.stacks.get(ingredientSlot).shrink(1);
+                    simulatedInventory.getStackInSlot(ingredientSlot).shrink(1);
                 }
             }
             return craftingRemainders;
         }
     }
 
-    private static final class SimulatedInventory {
-        private final InventoryHandler inventory;
-        private final List<ItemStack> stacks;
+    private static final class SimulatedInventory extends ItemStackHandler {
 
-        private SimulatedInventory(InventoryHandler inventory, List<ItemStack> originalStacks) {
-            this.inventory = inventory;
-            stacks = new ArrayList<>(originalStacks.size());
-            originalStacks.forEach(stack -> stacks.add(stack.copy()));
-        }
+        private final InventoryHandler source;
 
-        private boolean tryInsert(ItemStack stackToInsert) {
-            int remainingCount = mergeIntoExistingStacks(stackToInsert);
-            remainingCount = fillEmptySlots(stackToInsert, remainingCount);
-            return remainingCount == 0;
-        }
+        SimulatedInventory(InventoryHandler source,
+                           List<ItemStack> originalStacks) {
+            super(originalStacks.size());
+            this.source = source;
 
-        private int mergeIntoExistingStacks(ItemStack stackToInsert) {
-            int remainingCount = stackToInsert.getCount();
-            for (int slot = 0; slot < stacks.size() && remainingCount > 0; slot++) {
-                ItemStack existingStack = stacks.get(slot);
-                if (existingStack.isEmpty() || !canInsertIntoSlot(slot, stackToInsert)) {
-                    continue;
-                }
-                if (!ItemStack.isSameItemSameComponents(existingStack, stackToInsert)) {
-                    continue;
-                }
-                int acceptedCount = getAcceptedCount(slot, stackToInsert, remainingCount);
-                if (acceptedCount > 0) {
-                    existingStack.grow(acceptedCount);
-                    remainingCount -= acceptedCount;
-                }
+            for (int slot = 0; slot < getSlots(); slot++) {
+                setStackInSlot(slot, originalStacks.get(slot).copy());
             }
-            return remainingCount;
         }
 
-        private int fillEmptySlots(ItemStack stackToInsert, int remainingCount) {
-            for (int slot = 0; slot < stacks.size() && remainingCount > 0; slot++) {
-                if (!stacks.get(slot).isEmpty() || !canInsertIntoSlot(slot, stackToInsert)) {
-                    continue;
-                }
-                int acceptedCount = getAcceptedCount(slot, stackToInsert, remainingCount);
-                if (acceptedCount > 0) {
-                    ItemStack insertedStack = stackToInsert.copy();
-                    insertedStack.setCount(acceptedCount);
-                    stacks.set(slot, insertedStack);
-                    remainingCount -= acceptedCount;
-                }
-            }
-            return remainingCount;
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return source.isSlotAccessible(slot)
+                    && !source.isInfinite(slot)
+                    && source.isItemValid(slot, stack);
         }
 
-        private boolean canInsertIntoSlot(int slot, ItemStack stackToInsert) {
-            return inventory.isSlotAccessible(slot)
-                    && !inventory.isInfinite(slot)
-                    && inventory.isItemValid(slot, stackToInsert);
+        @Override
+        protected int getStackLimit(int slot, ItemStack stack) {
+            return Math.min(source.getSlotLimit(slot), source.getStackLimit(slot, stack));
         }
 
-        private int getAcceptedCount(int slot, ItemStack stackToInsert, int remainingCount) {
-            int slotCapacity = Math.min(inventory.getSlotLimit(slot), inventory.getStackLimit(slot, stackToInsert));
-            int freeSpace = Math.max(0, slotCapacity - stacks.get(slot).getCount());
-            return Math.min(remainingCount, freeSpace);
+        private boolean tryInsert(ItemStack stack) {
+            return InventoryHelper
+                    .insertIntoInventoryMatchingFirst(stack, this, false)
+                    .isEmpty();
+        }
+
+        private List<ItemStack> getResultingStacks() {
+            return new ArrayList<>(stacks);
         }
     }
 

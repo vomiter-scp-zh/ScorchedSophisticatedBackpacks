@@ -3,6 +3,7 @@ package com.vomiter.scorchedbackpacks;
 import com.vomiter.scorchedbackpacks.upgrade.press.AbstractPressUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -38,8 +39,13 @@ public class PressUpgradeWrapper_SadEast extends AbstractPressUpgradeWrapper<Mec
         if (recipe.getIngredients().size() > 3) {
             return Optional.empty();
         }
+        MachineCrafting.Assemble assemble = (ingredients) -> {
+            return recipe.assemble(new MechanicalPressRecipe.Input(ingredients), level.registryAccess());
+        };
+
+
         return MachineCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(), recipe.getIngredients(),
-                recipe.getResultItem(level.registryAccess()),
+                assemble,
                 recipe.requiresMold() ? recipe.getMoldItem() : Ingredient.EMPTY);
     }
 }

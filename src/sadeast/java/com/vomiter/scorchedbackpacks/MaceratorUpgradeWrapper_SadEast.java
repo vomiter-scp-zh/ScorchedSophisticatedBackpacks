@@ -2,6 +2,7 @@ package com.vomiter.scorchedbackpacks;
 
 import com.vomiter.scorchedbackpacks.upgrade.macerator.AbstractMaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -36,7 +37,11 @@ public class MaceratorUpgradeWrapper_SadEast extends AbstractMaceratorUpgradeWra
         if (recipe.getIngredients().size() > 4) {
             return Optional.empty();
         }
+        MachineCrafting.Assemble assemble = (ingredients) -> {
+            return recipe.assemble(new MaceratorRecipe.Input(ingredients), level.registryAccess());
+        };
+
         return MachineCrafting.findCraftingPlan(storageWrapper.getInventoryHandler(),
-                recipe.getIngredients(), recipe.getResultItem(level.registryAccess()));
+                recipe.getIngredients(), assemble);
     }
 }

@@ -6,7 +6,7 @@ import top.ribs.scguns.common.exosuit.ExoSuitData;
 
 import java.util.Map;
 
-@Mixin(ExoSuitData.class)
+@Mixin(value = ExoSuitData.class, remap = false)
 public interface ExoSuitDataMixin{
     @Accessor("SLOT_CACHE")
     static Map<Integer, ?> getSlotCache() {

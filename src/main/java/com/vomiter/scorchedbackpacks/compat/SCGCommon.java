@@ -66,7 +66,7 @@ public class SCGCommon {
                 entry.put("Item", core.save(player.registryAccess(), new CompoundTag()));
                 ExoSuitData.setUpgradeData(chest, data);
                 player.getInventory().setChanged();
-                ISCGVersionHandler.get().postCharge();
+                ISCGVersionHandler.get().postCharge(chest);
             }
             return transferred;
         }
