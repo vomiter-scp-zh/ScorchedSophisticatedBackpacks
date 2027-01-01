@@ -10,11 +10,6 @@ public class SadEastVersionHandler implements ISCGVersionHandler {
     static UpgradeType<AbstractMaceratorUpgradeWrapper<?, ?>> MACERATOR_TYPE = null;
 
     @Override
-    public boolean shouldApplyMixin(String mixinClassName) {
-        return mixinClassName.contains("sadeast");
-    }
-
-    @Override
     public UpgradeType<AbstractPressUpgradeWrapper<?, ?>> getPressType() {
         if (PRESS_TYPE == null) PRESS_TYPE = new UpgradeType<>(PressUpgradeWrapper_SadEast::new);
         return PRESS_TYPE;

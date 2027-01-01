@@ -15,7 +15,9 @@ import java.nio.file.Files;
 
 public interface ISCGVersionHandler {
 
-    boolean shouldApplyMixin(String mixinClassName);
+    static boolean shouldApplyMixin(String mixinClassName){
+        return Holder.isELMO()? !mixinClassName.contains("sadeast"): !mixinClassName.contains("elmo");
+    };
 
     UpgradeType<AbstractPressUpgradeWrapper<?, ?>> getPressType();
 

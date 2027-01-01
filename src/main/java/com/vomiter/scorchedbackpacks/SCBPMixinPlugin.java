@@ -21,7 +21,7 @@ public class SCBPMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return ISCGVersionHandler.get().shouldApplyMixin(mixinClassName);
+        return ISCGVersionHandler.shouldApplyMixin(mixinClassName);
     }
 
     @Override
