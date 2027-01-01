@@ -6,6 +6,9 @@ import com.vomiter.scorchedbackpacks.upgrade.press.AbstractPressUpgradeWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
 
 public class SadEastVersionHandler implements ISCGVersionHandler {
+    static UpgradeType<AbstractPressUpgradeWrapper<?, ?>> PRESS_TYPE = null;
+    static UpgradeType<AbstractMaceratorUpgradeWrapper<?, ?>> MACERATOR_TYPE = null;
+
     @Override
     public boolean shouldApplyMixin(String mixinClassName) {
         return mixinClassName.contains("sadeast");
@@ -13,11 +16,13 @@ public class SadEastVersionHandler implements ISCGVersionHandler {
 
     @Override
     public UpgradeType<AbstractPressUpgradeWrapper<?, ?>> getPressType() {
-        return new UpgradeType<>(PressUpgradeWrapper_SadEast::new);
+        if (PRESS_TYPE == null) PRESS_TYPE = new UpgradeType<>(PressUpgradeWrapper_SadEast::new);
+        return PRESS_TYPE;
     }
 
     @Override
     public UpgradeType<AbstractMaceratorUpgradeWrapper<?, ?>> getMaceratorType() {
-        return new UpgradeType<>(MaceratorUpgradeWrapper_SadEast::new);
+        if (MACERATOR_TYPE == null) MACERATOR_TYPE = new UpgradeType<>(MaceratorUpgradeWrapper_SadEast::new);
+        return MACERATOR_TYPE;
     }
 }

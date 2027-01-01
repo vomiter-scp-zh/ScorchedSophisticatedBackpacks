@@ -2,12 +2,16 @@ package com.vomiter.scorchedbackpacks.compat;
 
 import com.mojang.logging.LogUtils;
 import com.vomiter.scorchedbackpacks.upgrade.macerator.AbstractMaceratorUpgradeWrapper;
-import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.press.AbstractPressUpgradeWrapper;
-import com.vomiter.scorchedbackpacks.upgrade.press.PressUpgradeWrapper;
 import net.neoforged.fml.loading.FMLLoader;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 
 public interface ISCGVersionHandler {
 
@@ -23,35 +27,39 @@ public interface ISCGVersionHandler {
 
     final class Holder {
         private static final ISCGVersionHandler INSTANCE = load();
+        private static boolean isELMO() {
+            var modFile = FMLLoader.getLoadingModList()
+                    .getModFileById("scguns").getFile();
+
+            var path = modFile.findResource(
+                    "top/ribs/scguns/client/screen/MaceratorRecipe.class");
+
+            try (var stream = Files.newInputStream(path)) {
+                ClassNode node = new ClassNode();
+                new ClassReader(stream).accept(node,
+                        ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG
+                                | ClassReader.SKIP_FRAMES);
+
+                return node.signature != null && node.signature.contains(
+                        "Ltop/ribs/scguns/common/recipe/ContainerRecipeInput;");
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
         private static ISCGVersionHandler load() {
             final Logger LOGGER = LogUtils.getLogger();
-            var file = FMLLoader.getLoadingModList().getModFileById("scg2_maid_compat");
-            LOGGER.info("[INFO] Search result of Scorched Guns Maid Compat = {}, the mod is running with {}", file, file != null ? "ELMO's port" : "sadeast's port");
-            if (file != null) return new ELMO();
+            boolean isElmo = isELMO();
+            LOGGER.info("[INFO] MaceratorRecipe {} takes ContainerRecipeInput, the mod is running with {}", isElmo? "": "does not", isElmo ? "ELMO's port" : "sadeast's port");
             var sadeastClass = "com.vomiter.scorchedbackpacks.SadEastVersionHandler";
+            var elmoClass = "com.vomiter.scorchedbackpacks.ELMOVersionHandler";
             try {
-                return (ISCGVersionHandler) Class.forName(sadeastClass).getConstructor().newInstance();
+                var handlerClass = Class.forName(isElmo? elmoClass: sadeastClass);
+                return (ISCGVersionHandler) handlerClass.getConstructor().newInstance();
             } catch (ReflectiveOperationException exception){
                 throw new IllegalStateException("Unable to initialize " + sadeastClass, exception);
             }
         }
     }
 
-    class ELMO implements ISCGVersionHandler{
-
-        @Override
-        public boolean shouldApplyMixin(String mixinClassName) {
-            return !mixinClassName.contains("sadeast");
-        }
-
-        @Override
-        public UpgradeType<AbstractPressUpgradeWrapper<?, ?>> getPressType() {
-            return new UpgradeType<>(PressUpgradeWrapper::new);
-        }
-
-        @Override
-        public UpgradeType<AbstractMaceratorUpgradeWrapper<?, ?>> getMaceratorType() {
-            return new UpgradeType<>(MaceratorUpgradeWrapper::new);
-        }
-    }
 }

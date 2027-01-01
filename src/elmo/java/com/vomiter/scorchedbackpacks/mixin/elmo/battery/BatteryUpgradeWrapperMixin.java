@@ -1,4 +1,4 @@
-package com.vomiter.scorchedbackpacks.mixin.battery;
+package com.vomiter.scorchedbackpacks.mixin.elmo.battery;
 
 import com.vomiter.scorchedbackpacks.ScorchedBackpackDataComponents;
 import net.minecraft.core.BlockPos;
@@ -7,7 +7,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;

@@ -1,7 +1,6 @@
 package com.vomiter.scorchedbackpacks.upgrade.press;
 
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting;
-import com.vomiter.scorchedbackpacks.upgrade.processing.ProcessingUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.processing.MachineCrafting.CraftingPlan;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
