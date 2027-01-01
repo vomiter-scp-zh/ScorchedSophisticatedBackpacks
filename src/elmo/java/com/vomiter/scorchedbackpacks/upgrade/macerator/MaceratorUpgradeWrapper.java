@@ -39,9 +39,11 @@ public class MaceratorUpgradeWrapper extends AbstractMaceratorUpgradeWrapper<Mac
         if (recipe.getIngredients().size() > 4) {
             return Optional.empty();
         }
-        MachineCrafting.Assemble assemble = (ingredients) -> {
+        MachineCrafting.Assemble assemble = (ingredients, reservedTool) -> {
             var container = new SimpleContainer(4);
-            ingredients.forEach(container::addItem);
+            for (int ingredientIndex = 0; ingredientIndex < ingredients.size(); ingredientIndex++) {
+                container.setItem(ingredientIndex, ingredients.get(ingredientIndex));
+            }
             var containerRecipeInput = new ContainerRecipeInput(container);
             return recipe.assemble(containerRecipeInput, level.registryAccess());
         };

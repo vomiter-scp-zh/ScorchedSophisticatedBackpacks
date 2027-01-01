@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.stream.IntStream;
 
 public final class MachineCrafting {
     private static final int NO_TOOL_SLOT = -1;
@@ -73,16 +73,18 @@ public final class MachineCrafting {
     }
 
     @FunctionalInterface
-    public interface Assemble extends Function<List<ItemStack>, ItemStack>{}
+    public interface Assemble {
+        ItemStack apply(List<ItemStack> ingredients, ItemStack reservedTool);
+    }
 
     private static final class CraftingSearch {
         private final InventoryHandler inventory;
         private final List<ItemStack> originalStacks;
         private final int[] extractableCounts;
-        private final List<Ingredient> orderedIngredients;
+        private final List<Ingredient> requiredIngredients;
+        private final List<Integer> ingredientSearchOrder;
         private final int[] ingredientSlots;
         private final Assemble assemble;
-        private final ArrayList<ItemStack> orderedIngredientItems = new ArrayList<>();
 
         private CraftingSearch(InventoryHandler inventory, List<Ingredient> requiredIngredients, Assemble assemble) {
             this.inventory = inventory;
@@ -100,10 +102,13 @@ public final class MachineCrafting {
                     extractableCounts[slot] = inventory.extractItem(slot, requestedCount, true).getCount();
                 }
             }
-            orderedIngredients = new ArrayList<>(requiredIngredients);
-            // Preserve narrow-first matching and backtracking for overlapping ingredients.
-            orderedIngredients.sort(Comparator.comparingInt(this::countMatchingSlots));
-            ingredientSlots = new int[orderedIngredients.size()];
+            this.requiredIngredients = List.copyOf(requiredIngredients);
+            // Search narrow ingredients first, but preserve the original recipe indices.
+            ingredientSearchOrder = IntStream.range(0, requiredIngredients.size())
+                    .boxed()
+                    .sorted(Comparator.comparingInt(index -> countMatchingSlots(requiredIngredients.get(index))))
+                    .toList();
+            ingredientSlots = new int[requiredIngredients.size()];
         }
 
         private Optional<CraftingPlan> findPlan(Ingredient tool) {
@@ -141,10 +146,11 @@ public final class MachineCrafting {
 
         private Optional<CraftingPlan> findIngredientAssignment(int ingredientIndex, int toolSlot) {
             //if all ingredients are assigned correctly
-            if (ingredientIndex == orderedIngredients.size()) {
+            if (ingredientIndex == ingredientSearchOrder.size()) {
                 return simulateCraftingResult(toolSlot);
             }
-            Ingredient requiredIngredient = orderedIngredients.get(ingredientIndex);
+            int recipeIngredientIndex = ingredientSearchOrder.get(ingredientIndex);
+            Ingredient requiredIngredient = requiredIngredients.get(recipeIngredientIndex);
 
             //try to find valid arrangement
             for (int slot = 0; slot < extractableCounts.length; slot++) {
@@ -153,10 +159,10 @@ public final class MachineCrafting {
                 }
                 //if the nth ingredient slot is determined, occupy 1 item of that slot
                 extractableCounts[slot]--;
-                ingredientSlots[ingredientIndex] = slot;
+                ingredientSlots[recipeIngredientIndex] = slot;
 
                 //try to find valid slot for (n+1)th ingredient
-                //this recursive call continues until ingredientIndex == orderedIngredients.size()
+                //this recursive call continues until ingredientIndex == ingredientSearchOrder.size()
                 //or assignment fails at any ingredientIndex
                 Optional<CraftingPlan> craftingPlan = findIngredientAssignment(ingredientIndex + 1, toolSlot);
 
@@ -176,8 +182,13 @@ public final class MachineCrafting {
         //calls when all ingredients are assigned correctly
         private Optional<CraftingPlan> simulateCraftingResult(int toolSlot) {
             SimulatedInventory simulatedInventory = new SimulatedInventory(inventory, originalStacks);
-            List<ItemStack> craftingRemainders = consumeAssignedIngredients(simulatedInventory);
-            if (!simulatedInventory.tryInsert(assemble.apply(orderedIngredientItems))) {
+            List<ItemStack> orderedIngredientItems = new ArrayList<>(ingredientSlots.length);
+            List<ItemStack> craftingRemainders = consumeAssignedIngredients(simulatedInventory, orderedIngredientItems);
+            ItemStack reservedTool = toolSlot == NO_TOOL_SLOT
+                    ? ItemStack.EMPTY
+                    : originalStacks.get(toolSlot).copyWithCount(1);
+            ItemStack output = assemble.apply(orderedIngredientItems, reservedTool);
+            if (output.isEmpty() || !simulatedInventory.tryInsert(output)) {
                 return Optional.empty();
             }
             for (ItemStack craftingRemainder : craftingRemainders) {
@@ -190,7 +201,8 @@ public final class MachineCrafting {
             return Optional.of(new CraftingPlan(originalStacks, simulatedInventory.getResultingStacks(), toolSlot));
         }
 
-        private List<ItemStack> consumeAssignedIngredients(SimulatedInventory simulatedInventory) {
+        private List<ItemStack> consumeAssignedIngredients(SimulatedInventory simulatedInventory,
+                                                         List<ItemStack> orderedIngredientItems) {
             List<ItemStack> craftingRemainders = new ArrayList<>();
             for (int ingredientSlot : ingredientSlots) {
                 ItemStack consumedStack = originalStacks.get(ingredientSlot).copy();
