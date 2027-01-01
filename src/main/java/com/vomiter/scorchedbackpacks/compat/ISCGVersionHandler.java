@@ -16,7 +16,7 @@ import java.nio.file.Files;
 public interface ISCGVersionHandler {
 
     static boolean shouldApplyMixin(String mixinClassName){
-        return Holder.isELMO()? !mixinClassName.contains("sadeast"): !mixinClassName.contains("elmo");
+        return VersionHolder.IS_ELMO? !mixinClassName.contains("sadeast"): !mixinClassName.contains("elmo");
     };
 
     UpgradeType<AbstractPressUpgradeWrapper<?, ?>> getPressType();
@@ -27,8 +27,9 @@ public interface ISCGVersionHandler {
         return Holder.INSTANCE;
     }
 
-    final class Holder {
-        private static final ISCGVersionHandler INSTANCE = load();
+    final class VersionHolder {
+        private static final boolean IS_ELMO = isELMO();
+
         private static boolean isELMO() {
             var modFile = FMLLoader.getLoadingModList()
                     .getModFileById("scguns").getFile();
@@ -48,10 +49,16 @@ public interface ISCGVersionHandler {
                 throw new UncheckedIOException(e);
             }
         }
+    }
+
+
+
+    final class Holder {
+        private static final ISCGVersionHandler INSTANCE = load();
 
         private static ISCGVersionHandler load() {
             final Logger LOGGER = LogUtils.getLogger();
-            boolean isElmo = isELMO();
+            boolean isElmo = VersionHolder.IS_ELMO;
             LOGGER.info("[INFO] MaceratorRecipe {} takes ContainerRecipeInput, the mod is running with {}", isElmo? "": "does not", isElmo ? "ELMO's port" : "sadeast's port");
             var sadeastClass = "com.vomiter.scorchedbackpacks.SadEastVersionHandler";
             var elmoClass = "com.vomiter.scorchedbackpacks.ELMOVersionHandler";
