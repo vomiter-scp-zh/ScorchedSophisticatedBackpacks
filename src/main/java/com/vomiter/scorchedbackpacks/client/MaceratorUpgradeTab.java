@@ -2,7 +2,6 @@ package com.vomiter.scorchedbackpacks.client;
 
 import com.vomiter.scorchedbackpacks.upgrade.macerator.AbstractMaceratorUpgradeWrapper;
 import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeContainer;
-import com.vomiter.scorchedbackpacks.upgrade.macerator.MaceratorUpgradeWrapper;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;
 
